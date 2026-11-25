@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 
-/** True when a dotted numeric version is at or above the minimum; a pre-release is refused. */
+/**
+ * True when a dotted version is at or above the minimum. A part with a suffix (`3-pre`) is not a
+ * number and loses its comparison: `24.22.3-pre` is refused, `24.23.0-pre` passes.
+ */
 function atLeast(version, minimum) {
   const parts = version.split('.').map(Number);
   const floor = minimum.split('.').map(Number);

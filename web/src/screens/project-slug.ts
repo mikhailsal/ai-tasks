@@ -58,15 +58,15 @@ export function slugFromName(name: string): string {
     .replace(/-+$/u, '');
 }
 
-/**
- * A new project's slug follows its name until someone types a different slug: an empty slug,
- * or one still equal to the suggestion for the previous name, is replaced.
- */
 /** Whether a slug is valid as typed, as `slugSchema` checks it. */
 export function validSlug(slug: string): boolean {
   return slug.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug);
 }
 
+/**
+ * A new project's slug follows its name until someone types a different slug: an empty slug,
+ * or one still equal to the suggestion for the previous name, is replaced.
+ */
 export function followName(previous: { name: string; slug: string }, name: string): string {
   return previous.slug === '' || previous.slug === slugFromName(previous.name)
     ? slugFromName(name)

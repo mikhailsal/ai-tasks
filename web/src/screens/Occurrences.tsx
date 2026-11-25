@@ -26,11 +26,11 @@ export function Occurrences(props: OccurrencesProps) {
   }, []);
   return (
     <section className="stack" aria-label="Повторения задачи">
-      <h2>История повторений</h2>
       <p role="status" className="occurrence-notice">
         {page.notice}
       </p>
       <OpenOccurrences page={page} />
+      <h2>История повторений</h2>
       <AdvisoryNotice
         advisories={page.query.data?.advisories ?? []}
         checkedAt={page.query.data?.meta.now}

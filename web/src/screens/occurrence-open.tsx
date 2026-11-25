@@ -29,19 +29,31 @@ function useOpenRows(page: OccurrencePage) {
     useOccurrenceList(page.path, [...key('missed')]),
     useOccurrenceList(page.path, [...key('pending')]),
   ];
-  return lists
+  // Only lists that loaded can say there is nothing open; a failed one is shown by the history.
+  const loaded = lists.every((list) => list.data !== undefined);
+  const rows = lists
     .flatMap((list) => list.data?.data.items ?? [])
     .sort((left, right) => Date.parse(left.deadline) - Date.parse(right.deadline));
+  return { loaded, rows };
 }
 
-/** Open occurrences first, each with a one-tap «done»; the full history follows below. */
+/**
+ * Open occurrences, each with a one-tap «done», in their own section before the history. The
+ * history below still lists them too: selecting rows there cancels them or records a time.
+ */
 export function OpenOccurrences({ page }: { page: OccurrencePage }) {
-  const rows = useOpenRows(page);
-  if (rows.length === 0) return null;
+  const { loaded, rows } = useOpenRows(page);
+  if (!loaded) return null;
   const timezone = page.options.metadata.timezone;
   return (
-    <section aria-label="Открытые повторения" className="occurrence-open">
-      <h3>Открытые повторения</h3>
+    <section aria-label="Открытые повторения" className="occurrence-open stack">
+      <h2>Открытые повторения</h2>
+      {rows.length === 0 && (
+        <p>
+          Открытых повторений нет. Если срок уже наступил, нажмите «Обработать наступившие сроки»
+          выше.
+        </p>
+      )}
       <ul>
         {rows.map((row) => (
           <li key={row.id}>

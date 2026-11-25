@@ -161,8 +161,9 @@ function TaskOperationReview({
                 )
           }
           changedOnly={!commands.conflictAction}
+          // A draft stored by an older build has no origin: then every field is kept as drafted.
           note={
-            commands.conflictAction
+            commands.conflictAction || draft.origin === undefined
               ? undefined
               : 'Поля, которые вы не меняли, взяты из текущей версии.'
           }

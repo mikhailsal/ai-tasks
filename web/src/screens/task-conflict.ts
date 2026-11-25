@@ -1,4 +1,5 @@
 import type { JsonValue } from '../../../src/schema/values.js';
+import { compactTime } from '../data/local-time.js';
 import type { TaskFields } from './task-model.js';
 
 /**
@@ -7,7 +8,7 @@ import type { TaskFields } from './task-model.js';
  */
 function deadlineText(deadline: TaskFields['deadline']) {
   if (deadline.date === '') return null;
-  const time = deadline.time.replace(/\.0+$/u, '').replace(/^(\d{2}:\d{2}):00$/u, '$1');
+  const time = compactTime(deadline.time);
   const at = time === '' ? deadline.date : `${deadline.date} ${time}`;
   return deadline.offset === '' ? at : `${at} (UTC${deadline.offset})`;
 }
