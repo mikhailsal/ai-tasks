@@ -18,9 +18,10 @@ and a restart of `serve`.
 
 ### Changed
 
-- Node.js 24.22.3 or newer is required (was exactly 24.22.0); 24.22.3 is the current 24.x
-  LTS security release and the version `.nvmrc` installs. npm stays pinned at 11.19.1.
-  `npm ci` (engine-strict), `npm run check:runtime` and the pre-push hook refuse older Node.
+- Node.js 24.22.3 or newer and npm 11.19.1 or newer are required (were exactly 24.22.0 and
+  11.19.1). 24.22.3 is the current 24.x LTS security release and the version `.nvmrc`
+  installs; CI installs the npm named in `packageManager` (11.19.1). `npm ci` (engine-strict),
+  `npm run check:runtime` and the pre-push hook refuse older versions.
 - The browser JavaScript ceiling is 180000 gzip bytes (was 170000), approved by the owner on
   2026-11-22: these fixes and the refresh button bring the build from 168700 to about 174000
   bytes. The exception and its expiry are in `specs/002-mobile-ux/plan.md`.

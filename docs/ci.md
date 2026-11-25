@@ -31,7 +31,7 @@ README. The Quality job also runs ShellCheck on the committed hook. Bypassing th
 
 [CI](../.github/workflows/ci.yml) runs on pull requests, pushes to `main`, and manual dispatch.
 Each job receives its own `ubuntu-24.04` VM and installs the exact Node version from `.nvmrc`
-and npm version from `package.json`. It uses `npm ci`, checks native SQLite/flock behavior,
+and the npm version that `package.json` names in `packageManager`. It uses `npm ci`, checks native SQLite/flock behavior,
 and caches npm downloads. Native `node_modules` and production output are built afresh.
 
 | Job                                      | Work                                                                                                     | Existing inner budget     |
