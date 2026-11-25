@@ -7,8 +7,9 @@ There are no accounts or login screen: access to the local service is access to 
 
 ## Install and start
 
-Use Linux, a local filesystem, Node.js **24.22.3** or newer, npm **11.19.1** or newer, and the
-`flock` utility. The Node and npm minimums are enforced; `better-sqlite3` is a native dependency.
+Use Linux, a local filesystem, Node.js **24.22.3** or newer on 24.x or **26** and later (Node 25
+is refused: the locked build and test tools do not support it), npm **11.19.1** or newer, and the
+`flock` utility. These versions are enforced; `better-sqlite3` is a native dependency.
 If using nvm, run `nvm install` and `nvm use` in the directory containing `package.json`. If its
 npm is older, install the version CI uses: `npm install --global npm@11.19.1`.
 

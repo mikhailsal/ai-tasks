@@ -126,6 +126,8 @@ export function invalidFields(error: unknown): string[] {
     if (issue === null || typeof issue !== 'object' || Array.isArray(issue)) return [];
     const path = Array.isArray(issue.path) ? issue.path : [];
     const field = path[0] === 'payload' ? path[1] : path[0];
+    // A new project's slug is in the URL, which the server checks as `project_slug`.
+    if (field === 'project_slug') return ['slug'];
     return typeof field === 'string' ? [field] : [];
   });
   return [...new Set(fields)];

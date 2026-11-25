@@ -42,7 +42,11 @@ it('names every audited action in Russian, never as a raw key (QA F9)', () => {
   const recorded = new Set(
     // Every adapter and core module, from the repository root, whatever the working directory.
     sources(fileURLToPath(new URL('../../src', import.meta.url))).flatMap((text) =>
-      [...text.matchAll(/action: '([a-z_]+\.[a-z_]+)'/gu)].map((match) => match[1] ?? ''),
+      // Literal `action:` properties and the action argument of `occurrenceEvent(…)`.
+      [
+        ...text.matchAll(/action: '([a-z_]+\.[a-z_]+)'/gu),
+        ...text.matchAll(/occurrenceEvent\([^;]*?'([a-z_]+\.[a-z_]+)'\)/gu),
+      ].map((match) => match[1] ?? ''),
     ),
   );
   expect(recorded.size).toBeGreaterThan(10);

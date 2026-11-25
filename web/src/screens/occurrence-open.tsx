@@ -1,18 +1,10 @@
 import { Button } from '../components/Button.js';
-import { occurrenceLabels } from './occurrence-model.js';
+import { occurrenceLabels, occurrenceMoment } from './occurrence-model.js';
 import { useOccurrenceList, type OccurrencePage } from './occurrence-page.js';
 
 const noDays = { from: '', to: '' };
-
-function deadlineLabel(deadline: string, timezone: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    timeZone: timezone,
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(deadline));
-}
+/** The engine's open states: a missed occurrence is closed, so it stays in the history only. */
+const openStates = ['debt', 'pending'] as const;
 
 /** Open rows of every open state, independent of the history filters and pages below. */
 function useOpenRows(page: OccurrencePage) {
@@ -25,16 +17,16 @@ function useOpenRows(page: OccurrencePage) {
       { state, days: noDays, cursor: undefined },
     ] as const;
   const lists = [
-    useOccurrenceList(page.path, [...key('debt')]),
-    useOccurrenceList(page.path, [...key('missed')]),
-    useOccurrenceList(page.path, [...key('pending')]),
+    useOccurrenceList(page.path, [...key(openStates[0])]),
+    useOccurrenceList(page.path, [...key(openStates[1])]),
   ];
-  // Only lists that loaded can say there is nothing open; a failed one is shown by the history.
-  const loaded = lists.every((list) => list.data !== undefined);
+  const failed = lists.filter((list) => list.error !== null);
+  const settled = lists.every((list) => list.data !== undefined || list.error !== null);
   const rows = lists
     .flatMap((list) => list.data?.data.items ?? [])
     .sort((left, right) => Date.parse(left.deadline) - Date.parse(right.deadline));
-  return { loaded, rows };
+  const retry = () => failed.forEach((list) => void list.refetch());
+  return { settled, failed: failed.length > 0, retry, rows };
 }
 
 /**
@@ -42,13 +34,18 @@ function useOpenRows(page: OccurrencePage) {
  * history below still lists them too: selecting rows there cancels them or records a time.
  */
 export function OpenOccurrences({ page }: { page: OccurrencePage }) {
-  const { loaded, rows } = useOpenRows(page);
-  if (!loaded) return null;
-  const timezone = page.options.metadata.timezone;
+  const { settled, failed, retry, rows } = useOpenRows(page);
+  if (!settled) return null;
   return (
     <section aria-label="Открытые повторения" className="occurrence-open stack">
       <h2>Открытые повторения</h2>
-      {rows.length === 0 && (
+      {failed && (
+        <p role="alert">
+          Не удалось загрузить все открытые повторения.{' '}
+          <Button onClick={retry}>Повторить загрузку</Button>
+        </p>
+      )}
+      {!failed && rows.length === 0 && (
         <p>
           Открытых повторений нет. Если срок уже наступил, нажмите «Обработать наступившие сроки»
           выше.
@@ -58,8 +55,10 @@ export function OpenOccurrences({ page }: { page: OccurrencePage }) {
         {rows.map((row) => (
           <li key={row.id}>
             <span>
-              <time dateTime={row.deadline}>{deadlineLabel(row.deadline, timezone)}</time> ·{' '}
-              {occurrenceLabels[row.state]}
+              <time dateTime={row.deadline} title={`${row.deadline} (UTC)`}>
+                {occurrenceMoment(row.deadline, row.schedule_snapshot.timezone)}
+              </time>{' '}
+              · {occurrenceLabels[row.state]}
             </span>
             <Button
               variant="primary"

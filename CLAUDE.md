@@ -5,7 +5,8 @@ Node.js, SQLite, Zod. See `README.md` for setup and `specs/` for contracts.
 
 ## Runtime
 
-- Node.js 24.22.3 or newer and npm 11.19.1 or newer are required (`package.json` engines);
+- Node.js 24.22.3 or newer on 24.x, or 26 and later, and npm 11.19.1 or newer are required
+  (`package.json` engines). Node 25 is refused: the locked tsup and vitest do not support it.
   `.nvmrc` names the Node version to install.
   Use `nvm use`. `npm run check:runtime` verifies them.
 - Never point commands at `data/` or a real database. Use a scratch database:

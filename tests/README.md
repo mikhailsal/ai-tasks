@@ -1,6 +1,7 @@
 # Verification commands and evidence
 
-Use Linux, Node 24.22.3 or newer and npm 11.19.1 or newer (`nvm use` when nvm is available).
+Use Linux, Node 24.22.3 or newer on 24.x or 26 and later (not 25), and npm 11.19.1 or newer
+(`nvm use` when nvm is available).
 Install with `npm ci`. Native prerequisites are checked by `npm run check:runtime`.
 Production CLI execution uses compiled `dist/cli.js`, without a TypeScript loader.
 

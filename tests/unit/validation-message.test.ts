@@ -29,3 +29,10 @@ it('falls back to the general message when no field is known', () => {
     'Проверьте заполненные поля. Данные не сохранены.',
   );
 });
+
+it('names the slug when the new project URL rejects it', () => {
+  // POST /projects/Bad%20Slug fails route validation at `project_slug`, before the payload.
+  const error = rejected(['project_slug']);
+  expect(invalidFields(error)).toEqual(['slug']);
+  expect(errorMessage(error)).toMatch(/^Проверьте поле «Slug»\. Только латинские буквы/u);
+});

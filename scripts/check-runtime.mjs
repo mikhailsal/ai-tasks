@@ -24,6 +24,12 @@ function assertAtLeast(name, version, minimum) {
 
 assert.equal(process.platform, 'linux', 'This release requires Linux');
 assertAtLeast('Node', process.versions.node, '24.22.3');
+// The locked build and test tools (tsup, vitest) accept Node 24 or 26 and later, never 25.
+assert.notEqual(
+  process.versions.node.split('.')[0],
+  '25',
+  `Node ${process.versions.node} is not supported: use 24.22.3 or newer on 24.x, or 26 and later`,
+);
 const npmVersion = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim();
 assertAtLeast('npm', npmVersion, '11.19.1');
 execFileSync('flock', ['--version'], { stdio: 'pipe' });

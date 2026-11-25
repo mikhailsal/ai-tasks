@@ -32,8 +32,11 @@ test('one tap marks an occurrence done, confirms it, and «План» links stra
     expect(after.some((row) => ['completed', 'completed_late'].includes(row.state))).toBe(true);
 
     await page.goto(`${server.origin}/agenda`);
-    await page.getByRole('link', { name: 'Отметить выполнение', exact: true }).first().click();
-    await expect(page).toHaveURL(new RegExp(`/tasks/${id}\\?occurrences=open$`, 'u'));
+    const link = page.getByRole('link', { name: 'Отметить выполнение', exact: true }).first();
+    await expect(link).toHaveAttribute('href', new RegExp(`/tasks/${id}\\?occurrences=open$`, 'u'));
+    await link.click();
+    // The page drops the one-time parameter as soon as it has used it.
+    await expect(page).toHaveURL(new RegExp(`/tasks/${id}(\\?occurrences=open)?$`, 'u'));
     await expect(
       page.getByRole('dialog', { name: 'Действия с задачей', exact: true }),
     ).toBeVisible();

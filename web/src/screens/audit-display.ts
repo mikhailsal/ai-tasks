@@ -44,6 +44,7 @@ const actions: Readonly<Record<string, string>> = {
   'recurrence.control': 'Состояние повторения изменено',
   'recurrence.tick': 'Обработаны наступившие сроки',
   'recurrence.timezone': 'Часовой пояс повторения изменён',
+  'occurrence.create': 'Повторение создано',
   'occurrence.complete': 'Повторение выполнено',
   'occurrence.cancel': 'Повторение отменено',
   'occurrence.miss': 'Пропуск записан',

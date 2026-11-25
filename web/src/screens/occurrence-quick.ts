@@ -50,9 +50,11 @@ export function useOccurrenceQuickActions(options: {
   }
   async function completeOne(row: OccurrenceResource) {
     if (completeOneBlocked(row.id)) return;
+    // A completion sends no reason; keep one drafted for a later cancellation (spec 007).
+    const reason = editor.draft.fields.reason;
     const record = createDraft({
       key,
-      fields: { selected: [selectionFromRow(row)], reason: '', timezone: metadata.timezone },
+      fields: { selected: [selectionFromRow(row)], reason, timezone: metadata.timezone },
       base: occurrenceBase(recurrence, metadata.database_epoch),
     });
     editor.replace(record);
