@@ -18,11 +18,16 @@ test('one tap marks an occurrence done, confirms it, and «План» links stra
     const sheet = page.getByRole('dialog', { name: 'Действия с задачей', exact: true });
     await expect(sheet).toBeVisible();
     await sheet.getByRole('button', { name: 'Обработать наступившие сроки', exact: true }).click();
-    const done = sheet.getByRole('button', { name: 'Отметить выполненным', exact: true }).first();
-    await expect(done).toBeVisible();
+    // A row can show before the tick commits; wait for the overdue rows, in the store and on screen.
+    const debt = () => browserOccurrences(server, id).filter((row) => row.state === 'debt');
+    await expect.poll(() => debt().length).toBeGreaterThanOrEqual(2);
+    const openList = sheet.getByRole('region', { name: 'Открытые повторения', exact: true });
+    await expect(openList.getByRole('listitem').first()).toContainText('Долг');
+    const done = openList
+      .getByRole('button', { name: 'Отметить выполненным', exact: true })
+      .first();
     await expect(done).toBeInViewport();
-    const open = browserOccurrences(server, id).filter((row) => row.state === 'debt');
-    expect(open.length).toBeGreaterThanOrEqual(2);
+    const open = debt();
     await done.click();
     await expect(
       sheet.getByRole('status').filter({ hasText: 'Отмечено выполненным: 1.' }),
