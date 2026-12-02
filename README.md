@@ -160,7 +160,8 @@ npm run bench
 
 Run build-dependent suites sequentially: builds replace `dist/`, and live compiled helpers
 must finish before it is rebuilt. Browser JavaScript, including the service worker and lazy
-chunks, must total **less than 150,000 gzip bytes**. See [release validation](docs/validation.md)
+chunks, must total **less than 180,000 gzip bytes** (a user-approved temporary ceiling for
+release 0.2.1; the constitutional baseline stays 150,000). See [release validation](docs/validation.md)
 for recorded results and any remaining gates.
 
 GitHub Actions definitions cover pull requests and `main` pushes with isolated functional,

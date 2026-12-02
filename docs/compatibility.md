@@ -22,7 +22,8 @@ Ship matching application code, `dist/`, `web/dist/`, `drizzle/`, package metada
 dependencies. Server bundles require all configured production helper entries; a standalone
 CLI JavaScript file copied without its companion chunks/helpers is not a deployment. Build
 checks enforce the browser/server boundary and count every emitted browser JS asset, including
-the service worker, against a total strictly below 150,000 gzip bytes.
+the service worker, against a total strictly below 180,000 gzip bytes (a user-approved
+temporary ceiling; the constitutional baseline is 150,000).
 
 ## Data and interface compatibility
 
