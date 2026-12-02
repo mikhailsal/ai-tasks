@@ -18,10 +18,11 @@ and a restart of `serve`.
 
 ### Changed
 
-- Node.js 24.22.3 or newer and npm 11.19.1 or newer are required (were exactly 24.22.0 and
-  11.19.1). 24.22.3 is the current 24.x LTS security release and the version `.nvmrc`
-  installs; CI installs the npm named in `packageManager` (11.19.1). `npm ci` (engine-strict),
-  `npm run check:runtime` and the pre-push hook refuse older versions.
+- Node.js 24.22.3 or newer on 24.x, or 26 and later, and npm 11.19.1 or newer are required
+  (were exactly 24.22.0 and 11.19.1). 24.22.3 is the current 24.x LTS security release and the
+  version `.nvmrc` installs; CI installs the npm named in `packageManager` (11.19.1). Node 25 is
+  refused because the locked build and test tools (tsup, vitest) do not support it. `npm ci`
+  (engine-strict), `npm run check:runtime` and the pre-push hook refuse other versions.
 - The browser JavaScript ceiling is 180000 gzip bytes (was 170000), approved by the owner on
   2026-11-22: these fixes and the refresh button bring the build from 168700 to about 174000
   bytes. The exception and its expiry are in `specs/002-mobile-ux/plan.md`.
@@ -30,9 +31,10 @@ and a restart of `serve`.
 
 - Web task editor: "Сохранить мой вариант ещё раз" after a conflict no longer reverts fields
   that only the other client changed. Fields you did not edit take the current server value;
-  the compare block shows the merged result before you save.
+  the compare block shows the merged result before you save. A draft saved by an older version
+  keeps every field as drafted, and the compare block then makes no such promise.
 - Web, new project: the slug is suggested from the name (Russian letters transliterated, for
-  example «Щука и ёж» → `shchuka-i-ezh`) and follows the name until you type your own. The
+  example «Щука и ёж» becomes `shchuka-i-ezh`) and follows the name until you type your own. The
   link is shown under the name, so a Cyrillic name no longer fails on a hidden required slug.
 - Web forms: a rejected save names the field and its rule («Проверьте поле «Эмодзи». Нужен
   ровно один эмодзи…») instead of only «Проверьте заполненные поля». The project editor marks
@@ -45,11 +47,11 @@ and a restart of `serve`.
 - Web task editor: the title field is visible on a new task. It shows a placeholder and a
   dashed outline while empty, takes focus on open, and the caption says a title is needed
   before «Сохранить» becomes available.
-- Web: marking a recurring occurrence done takes one tap. «Открытые повторения» at the top of
-  the occurrence history lists each open occurrence with «Отметить выполненным»; a recurring
-  task's page has «Отметить выполнение», and its card in «План» links straight there
-  (`?occurrences=open`). After completing or cancelling, a status line confirms how many
-  occurrences changed.
+- Web: marking a recurring occurrence done takes one tap. «Открытые повторения», a section above
+  «История повторений», lists each open occurrence with «Отметить выполненным» and says so
+  when none is open; a recurring task's page has «Отметить выполнение», and its card in «План»
+  links straight there (`?occurrences=open`). After completing or cancelling, a status line
+  confirms how many occurrences changed.
 - Web occurrence rows show times in the task's time zone («Срок: 19 нояб. 2026 г., 08:00»)
   instead of UTC ISO; the exact instant stays in the tooltip. The confirmation window reads
   in days, hours and minutes instead of milliseconds, schedule times drop zero seconds
