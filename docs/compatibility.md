@@ -10,8 +10,9 @@ applicable**, not presumed passing. Upgrade steps from a 0.1.0 checkout are in
 Internal populated-schema migration tests are useful evidence, but they are not a substitute
 for testing upgrades from an actual shipped release.
 
-The supported deployment is Linux with local filesystem storage, `flock`, Node.js **24.22.0**,
-npm **11.19.1**, and the pinned lockfile. `better-sqlite3` is native; the loaded SQLite must be
+The supported deployment is Linux with local filesystem storage, `flock`, Node.js **24.22.3** or newer
+on 24.x or **26** and later (not 25, which the locked tsup and vitest refuse), npm **11.19.1** or
+newer, and the pinned lockfile. `better-sqlite3` is native; the loaded SQLite must be
 **3.51.3 or newer**. Run `npm ci` and `npm run check:runtime` on the target host. Browser code
 requires a current Chromium/WebKit-class browser with IndexedDB, service workers, and modern
 JavaScript string/Unicode support. The automated browser matrix is Chromium and WebKit; it is
@@ -21,7 +22,8 @@ Ship matching application code, `dist/`, `web/dist/`, `drizzle/`, package metada
 dependencies. Server bundles require all configured production helper entries; a standalone
 CLI JavaScript file copied without its companion chunks/helpers is not a deployment. Build
 checks enforce the browser/server boundary and count every emitted browser JS asset, including
-the service worker, against a total strictly below 150,000 gzip bytes.
+the service worker, against a total strictly below 180,000 gzip bytes (a user-approved
+temporary ceiling; the constitutional baseline is 150,000).
 
 ## Data and interface compatibility
 

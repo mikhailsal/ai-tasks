@@ -12,8 +12,8 @@ runs:
     - name: Install pinned npm and dependencies
       shell: bash
       run: |
-        npm_version="$(node -p "require('./package.json').engines.npm")"
-        npm install --global "npm@$npm_version"
+        npm_spec="$(node -p "require('./package.json').packageManager")"
+        npm install --global "$npm_spec"
         npm ci
         npm run check:runtime
     - name: Record runner environment

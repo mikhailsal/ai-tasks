@@ -7,10 +7,11 @@ There are no accounts or login screen: access to the local service is access to 
 
 ## Install and start
 
-Use Linux, a local filesystem, Node.js **24.22.0**, npm **11.19.1**, and the `flock` utility.
-The Node/npm pins are enforced; `better-sqlite3` is a native dependency. If using nvm, run
-`nvm install` and `nvm use` in the directory containing `package.json`, then install the
-pinned npm version if needed: `npm install --global npm@11.19.1`.
+Use Linux, a local filesystem, Node.js **24.22.3** or newer on 24.x or **26** and later (Node 25
+is refused: the locked build and test tools do not support it), npm **11.19.1** or newer, and the
+`flock` utility. These versions are enforced; `better-sqlite3` is a native dependency.
+If using nvm, run `nvm install` and `nvm use` in the directory containing `package.json`. If its
+npm is older, install the version CI uses: `npm install --global npm@11.19.1`.
 
 From that package directory:
 
@@ -159,7 +160,8 @@ npm run bench
 
 Run build-dependent suites sequentially: builds replace `dist/`, and live compiled helpers
 must finish before it is rebuilt. Browser JavaScript, including the service worker and lazy
-chunks, must total **less than 150,000 gzip bytes**. See [release validation](docs/validation.md)
+chunks, must total **less than 180,000 gzip bytes** (a user-approved temporary ceiling for
+release 0.2.1; the constitutional baseline stays 150,000). See [release validation](docs/validation.md)
 for recorded results and any remaining gates.
 
 GitHub Actions definitions cover pull requests and `main` pushes with isolated functional,
