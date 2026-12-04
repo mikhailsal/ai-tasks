@@ -9,13 +9,17 @@ async function linkingSite(target: string) {
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
     response.end(`<!doctype html><a href="${target}">Открыть задачи</a>`);
   });
-  site.listen(0);
+  site.listen(0, '127.0.0.1');
   await once(site, 'listening');
   const address = site.address();
   if (address === null || typeof address === 'string') throw new Error('No linking site port');
   return {
     origin: `http://localhost:${address.port}/`,
-    close: () => new Promise<void>((resolve) => site.close(() => resolve())),
+    close: () =>
+      new Promise<void>((resolve) => {
+        site.close(() => resolve());
+        site.closeAllConnections();
+      }),
   };
 }
 
