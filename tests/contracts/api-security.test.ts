@@ -89,12 +89,18 @@ describe('real API helper and browser request security', () => {
     expect(page.body).not.toContain('ORIGIN_REJECTED');
   });
 
+  // Value: protects=a service-worker-forwarded cross-site navigation (dest empty) gets the shell,
+  // on / too, and nothing else does; fails_when=the dest check is dropped or narrowed back to
+  // document; why_new=the F11 cases cover dest document only; seam=none
   const forwarded = { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'empty' };
-  it('lets the installed app forward that link through its service worker (QA F11)', async () => {
-    const page = await app.inject({ url: '/projects/alpha', headers: crossSite(forwarded) });
-    expect(page.statusCode).not.toBe(403);
-    expect(page.body).not.toContain('ORIGIN_REJECTED');
-  });
+  it.each(['/projects/alpha', '/'])(
+    'lets the installed app forward a link to %s through its service worker (QA F11)',
+    async (url) => {
+      const page = await app.inject({ url, headers: crossSite(forwarded) });
+      expect(page.statusCode).not.toBe(403);
+      expect(page.body).not.toContain('ORIGIN_REJECTED');
+    },
+  );
 
   it.each([
     ['GET', '/api/v1/meta?all_projects=true', forwarded],
@@ -102,6 +108,7 @@ describe('real API helper and browser request security', () => {
     ['HEAD', '/projects', forwarded],
     ['GET', '/projects', { 'sec-fetch-mode': 'cors', 'sec-fetch-dest': 'empty' }],
     ['GET', '/projects', { 'sec-fetch-mode': 'no-cors', 'sec-fetch-dest': 'empty' }],
+    ['GET', '/projects', { 'sec-fetch-mode': 'navigate' }],
   ] as const)(
     'still refuses a forwarded-looking cross-site %s %s %j',
     async (method, url, headers) => {
