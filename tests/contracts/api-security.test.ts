@@ -89,6 +89,27 @@ describe('real API helper and browser request security', () => {
     expect(page.body).not.toContain('ORIGIN_REJECTED');
   });
 
+  const forwarded = { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'empty' };
+  it('lets the installed app forward that link through its service worker (QA F11)', async () => {
+    const page = await app.inject({ url: '/projects/alpha', headers: crossSite(forwarded) });
+    expect(page.statusCode).not.toBe(403);
+    expect(page.body).not.toContain('ORIGIN_REJECTED');
+  });
+
+  it.each([
+    ['GET', '/api/v1/meta?all_projects=true', forwarded],
+    ['GET', '/assets/app.js', forwarded],
+    ['HEAD', '/projects', forwarded],
+    ['GET', '/projects', { 'sec-fetch-mode': 'cors', 'sec-fetch-dest': 'empty' }],
+    ['GET', '/projects', { 'sec-fetch-mode': 'no-cors', 'sec-fetch-dest': 'empty' }],
+  ] as const)(
+    'still refuses a forwarded-looking cross-site %s %s %j',
+    async (method, url, headers) => {
+      const response = await app.inject({ method, url, headers: crossSite(headers) });
+      expect(response.statusCode).toBe(403);
+    },
+  );
+
   it.each([
     ['GET', '/api/v1/meta?all_projects=true', navigation],
     ['GET', '/%61pi/v1/meta?all_projects=true', navigation],
