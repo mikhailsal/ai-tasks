@@ -16,13 +16,18 @@ function exactOrigin(origin: string): string {
  * router answers with the page shell, and nothing else. Only the router fallback (no matched
  * route) or the root serves the shell, so no API handler or file runs; the decoded path is
  * checked as well. The shell is the static index.html; its own API calls are same-origin.
+ * Once the app is installed, its service worker forwards the navigation with fetch(); that
+ * copy keeps Sec-Fetch-Mode «navigate» (no page script can set it) but arrives with
+ * Sec-Fetch-Dest «empty», so both destinations count.
  */
+const navigationDestinations = new Set(['document', 'empty']);
+
 function pageNavigation(request: FastifyRequest): boolean {
   const route = request.routeOptions.url;
   return (
     request.method === 'GET' &&
     request.headers['sec-fetch-mode'] === 'navigate' &&
-    request.headers['sec-fetch-dest'] === 'document' &&
+    navigationDestinations.has(String(request.headers['sec-fetch-dest'])) &&
     (route === undefined || route === '/') &&
     shellPath(request.url)
   );

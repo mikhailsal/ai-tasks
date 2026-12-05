@@ -5,6 +5,22 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-04
+
+Fix from the canary check after the 0.2.1 deploy. No migrations; `npm run build` and a
+restart of `serve` are enough.
+
+### Fixed
+
+- HTTP: a link to the app from another site also opens the page once the app is installed.
+  In 0.2.1 only the first visit worked: after that the app's service worker forwards the
+  navigation, the browser marks the forwarded copy `Sec-Fetch-Dest: empty`, and the server
+  answered with the raw `ORIGIN_REJECTED` JSON. Both `document` and `empty` are now accepted
+  for a cross-site `Sec-Fetch-Mode: navigate` GET that the router answers with the page shell;
+  the API, files, frames, HEAD, a navigation without `Sec-Fetch-Dest` and every write still
+  refuse `Sec-Fetch-Site: cross-site`, and the Host check is unchanged. See
+  `docs/operations.md`.
+
 ## [0.2.1] - 2026-11-22
 
 Fixes from the QA pass of 2026-11-19 (F1–F15). No migrations. The minimum Node is now

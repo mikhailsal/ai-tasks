@@ -70,8 +70,10 @@ Origin/Host checks are browser request protections, not proof of an authorized h
 The API checks exact Host and rejects disallowed `Sec-Fetch-Site` values. One exception lets a
 link from another site open the app: a cross-site GET with `Sec-Fetch-Mode: navigate` and
 `Sec-Fetch-Dest: document` whose decoded path is neither the API nor a file, and which the
-router answers with the static page shell (no matched route, or `/`). No API handler runs for
-it; the shell's own API calls are same-origin. POST/PATCH/PUT also require the configured
+router answers with the static page shell (no matched route, or `/`). Once the app is
+installed, its service worker forwards that navigation with `fetch()`, and the browser sends
+the copy with `Sec-Fetch-Dest: empty`, so that destination is accepted under the same rules.
+No API handler runs for it; the shell's own API calls are same-origin. POST/PATCH/PUT also require the configured
 Origin, JSON content type, and `X-AI-Tasks-Mutation: 1`, including
 pure POST previews/validation. The raw JSON limit is 1 MiB. A valid same-origin HTTP mutation
 has this shape (the route supplies the project):
